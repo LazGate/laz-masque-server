@@ -91,6 +91,16 @@ owns:
 
 No connection is concurrently mutated by two shards.
 
+On Linux, `--transport-socket-mark <decimal>` applies `SO_MARK` to each
+client-facing QUIC socket before its shard starts and to each HTTP/2 socket
+before `listen()`. Linux carries the latter mark onto the accepted TCP
+connection. Target sockets, TUN forwarding, and loopback management services
+keep their ordinary routing. Listener startup fails if setting or reading back
+the mark fails. The same option with `check-config` probes the kernel with
+unbound IPv4 and IPv6 sockets. The service needs `CAP_NET_ADMIN` or, on Linux
+5.17 and later, `CAP_NET_RAW` for `SO_MARK`.
+
+
 Each HTTP/2 listener has one asynchronous TCP accept loop. Every accepted TLS/H2
 connection and CONNECT stream runs in its own bounded Tokio task, with H2 flow
 control carrying backpressure to the target socket. CONNECT-UDP and CONNECT-IP

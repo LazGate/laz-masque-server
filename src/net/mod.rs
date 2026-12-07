@@ -5,5 +5,6 @@
 //! other platforms keep portable Tokio fallbacks.
 
 pub(crate) mod quic;
+pub(crate) mod socket_mark;
 pub(crate) mod target_udp;
 pub(crate) mod timer;

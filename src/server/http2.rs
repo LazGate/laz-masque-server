@@ -21,7 +21,7 @@ use std::time::Duration;
 
 use anyhow::Context as _;
 use boring::ssl::{AlpnError, SslAcceptor, SslMethod, select_next_proto};
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, TcpSocket};
 use tokio::sync::{Semaphore, watch};
 use tokio::task::JoinSet;
 use tracing::{debug, info, warn};
@@ -76,7 +76,12 @@ impl Http2Listener {
             Arc::clone(&shared.tls),
         )?);
 
-        let (socket, listen_addr) = bind_tcp_listener(listener.listen_addr, unavailable).await?;
+        let (socket, listen_addr) = bind_tcp_listener(
+            listener.listen_addr,
+            unavailable,
+            config.transport_socket_mark,
+        )
+        .await?;
         let metrics = process_metrics
             .register_listener(listen_addr, "http2", auth_label, 1, false, false)
             .into_iter()
@@ -240,11 +245,25 @@ pub(super) fn build_acceptor(
 async fn bind_tcp_listener(
     requested: SocketAddr,
     unavailable: &[SocketAddr],
+    transport_mark: Option<std::num::NonZeroU32>,
 ) -> anyhow::Result<(TcpListener, SocketAddr)> {
     for attempt in 1..=MAX_EPHEMERAL_BIND_ATTEMPTS {
-        let listener = TcpListener::bind(requested)
-            .await
-            .with_context(|| format!("failed to bind HTTP/2 listener {requested}"))?;
+        let listener = if transport_mark.is_some() {
+            let socket = if requested.is_ipv4() {
+                TcpSocket::new_v4()?
+            } else {
+                TcpSocket::new_v6()?
+            };
+            #[cfg(unix)]
+            socket.set_reuseaddr(true)?;
+            // Mark before listen so SYN-ACK and accepted sockets use the mark.
+            crate::net::socket_mark::apply(&socket, requested, transport_mark)?;
+            socket.bind(requested)?;
+            socket.listen(1024)
+        } else {
+            TcpListener::bind(requested).await
+        }
+        .with_context(|| format!("failed to bind HTTP/2 listener {requested}"))?;
         let bound = listener.local_addr()?;
         if requested.port() != 0 {
             return Ok((listener, bound));
@@ -267,4 +286,29 @@ async fn bind_tcp_listener(
         return Ok((listener, bound));
     }
     unreachable!("bounded ephemeral bind loop returns or reports its last collision")
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod socket_mark_tests {
+    use super::*;
+    use socket2::SockRef;
+    use std::num::NonZeroU32;
+
+    #[tokio::test]
+    async fn transport_socket_mark_is_inherited_by_accepted_tcp_socket() {
+        if std::env::var_os("LAZ_MASQUE_TEST_SO_MARK").is_none() {
+            return;
+        }
+        let mark = NonZeroU32::new(0x40000000).unwrap();
+        for address in ["127.0.0.1:0", "[::1]:0"] {
+            let (listener, bound) = bind_tcp_listener(address.parse().unwrap(), &[], Some(mark))
+                .await
+                .unwrap();
+            assert_eq!(SockRef::from(&listener).mark().unwrap(), mark.get());
+            let client = tokio::net::TcpStream::connect(bound).await.unwrap();
+            let (accepted, _) = listener.accept().await.unwrap();
+            assert_eq!(SockRef::from(&accepted).mark().unwrap(), mark.get());
+            assert_eq!(SockRef::from(&client).mark().unwrap(), 0);
+        }
+    }
 }

@@ -830,6 +830,9 @@ fn fixture_with_retry_and_shards(tag: &str, retry_mode: QuicRetryMode, shards: u
             ipv6: Some(CLIENT_IPV6.into()),
         }],
     );
+    if std::env::var_os("LAZ_MASQUE_TEST_SO_MARK").is_some() {
+        config.transport_socket_mark = std::num::NonZeroU32::new(0x40000000);
+    }
     config.quic.retry_mode = retry_mode;
     config.listeners[0].shards = shards;
     let peer = spawn_server(config)[0];

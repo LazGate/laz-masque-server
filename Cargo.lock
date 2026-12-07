@@ -813,6 +813,84 @@ dependencies = [
 ]
 
 [[package]]
+name = "laz-masque-e2e"
+version = "0.2.0+masque.0.15.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "boring",
+ "bytes",
+ "h2",
+ "http",
+ "laz-masque-server",
+ "libc",
+ "quiche",
+ "ring",
+ "tokio",
+ "tokio-boring",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "laz-masque-probe"
+version = "0.2.0+masque.0.15.0"
+dependencies = [
+ "anyhow",
+ "base64",
+ "boring",
+ "bytes",
+ "clap",
+ "h2",
+ "http",
+ "laz-masque-server",
+ "libc",
+ "quiche",
+ "ring",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-boring",
+ "zeroize",
+]
+
+[[package]]
+name = "laz-masque-server"
+version = "0.2.0+masque.0.15.0"
+dependencies = [
+ "anyhow",
+ "argon2",
+ "base64",
+ "boring",
+ "boring-sys",
+ "bytes",
+ "clap",
+ "foreign-types",
+ "h2",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "ipnet",
+ "libc",
+ "quiche",
+ "ring",
+ "serde",
+ "serde_json",
+ "socket2",
+ "thiserror",
+ "tokio",
+ "tokio-boring",
+ "toml",
+ "toml_edit",
+ "tracing",
+ "tracing-subscriber",
+ "tun-rs",
+ "uuid",
+ "zeroize",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -864,84 +942,6 @@ name = "log"
 version = "0.4.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ceec5bc11778974d1bcb055b18002eba7f4b3518b6a0081b3af5f21666da9ad"
-
-[[package]]
-name = "laz-masque-e2e"
-version = "0.1.0+masque.0.15.0"
-dependencies = [
- "anyhow",
- "base64",
- "boring",
- "bytes",
- "h2",
- "http",
- "libc",
- "laz-masque-server",
- "quiche",
- "ring",
- "tokio",
- "tokio-boring",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "laz-masque-probe"
-version = "0.1.0+masque.0.15.0"
-dependencies = [
- "anyhow",
- "base64",
- "boring",
- "bytes",
- "clap",
- "h2",
- "http",
- "libc",
- "laz-masque-server",
- "quiche",
- "ring",
- "serde",
- "serde_json",
- "tokio",
- "tokio-boring",
- "zeroize",
-]
-
-[[package]]
-name = "laz-masque-server"
-version = "0.1.0+masque.0.15.0"
-dependencies = [
- "anyhow",
- "argon2",
- "base64",
- "boring",
- "boring-sys",
- "bytes",
- "clap",
- "foreign-types",
- "h2",
- "http",
- "http-body-util",
- "hyper",
- "hyper-util",
- "ipnet",
- "libc",
- "quiche",
- "ring",
- "serde",
- "serde_json",
- "socket2",
- "thiserror",
- "tokio",
- "tokio-boring",
- "toml",
- "toml_edit",
- "tracing",
- "tracing-subscriber",
- "tun-rs",
- "uuid",
- "zeroize",
-]
 
 [[package]]
 name = "matchers"

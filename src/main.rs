@@ -39,6 +39,10 @@ struct Cli {
     #[arg(long)]
     key: Option<PathBuf>,
 
+    /// Linux SO_MARK for VPN client-facing listener sockets (decimal).
+    #[arg(long)]
+    transport_socket_mark: Option<std::num::NonZeroU32>,
+
     /// Increase log verbosity (repeatable: -v, -vv, -vvv).
     #[arg(short, long, action = clap::ArgAction::Count)]
     verbose: u8,
@@ -724,6 +728,7 @@ async fn main() -> anyhow::Result<()> {
     };
 
     // CLI overrides
+    cfg.transport_socket_mark = cli.transport_socket_mark;
     if let Some(cert) = cli.cert {
         cfg.tls.cert_path = cert;
     }
@@ -759,6 +764,10 @@ async fn main() -> anyhow::Result<()> {
 
     if matches!(cli.command, Some(Command::CheckConfig)) {
         let listeners = validate_config(&cfg)?;
+        if let Some(mark) = cfg.transport_socket_mark {
+            masque::server::check_transport_socket_mark(mark)?;
+            println!("transport SO_MARK verified: {mark:#x}");
+        }
         info!(
             path = %cli.config.display(),
             listeners = listeners.len(),

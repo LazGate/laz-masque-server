@@ -489,6 +489,7 @@ impl QuicUdpSocket {
         enable_gro: bool,
         reuseport_shards: usize,
         buffers: UdpSocketBuffers,
+        transport_mark: Option<std::num::NonZeroU32>,
     ) -> io::Result<Self> {
         let (socket, reuseport_cid_steering) = if reuseport_shards > 1 {
             #[cfg(target_os = "linux")]
@@ -507,6 +508,7 @@ impl QuicUdpSocket {
             (UdpSocket::bind(addr).await?, false)
         };
 
+        super::socket_mark::apply(&socket, addr, transport_mark)?;
         let buffers = UdpSocketBuffers::configure(&socket, buffers.recv, buffers.send);
 
         #[cfg(target_os = "linux")]
@@ -1006,6 +1008,55 @@ mod tests {
         }
     }
 
+    #[cfg(target_os = "linux")]
+    #[tokio::test]
+    async fn transport_socket_mark_covers_both_families_and_recreated_shards() {
+        use socket2::SockRef;
+        use std::num::NonZeroU32;
+
+        let mark = NonZeroU32::new(0x40000000).unwrap();
+        // Run this test in a disposable Linux container with CAP_NET_RAW or
+        // CAP_NET_ADMIN. The normal unprivileged test run keeps the other
+        // socket tests enabled.
+        if std::env::var_os("LAZ_MASQUE_TEST_SO_MARK").is_none() {
+            return;
+        }
+        for bind in ["127.0.0.1:0", "[::1]:0"] {
+            for shards in [1, 2] {
+                for _ in 0..2 {
+                    let first = QuicUdpSocket::bind_shared(
+                        bind.parse().unwrap(),
+                        1350,
+                        true,
+                        true,
+                        shards,
+                        UdpSocketBuffers::default(),
+                        Some(mark),
+                    )
+                    .await
+                    .unwrap();
+                    assert_eq!(SockRef::from(&first.socket).mark().unwrap(), mark.get());
+                    if shards > 1 {
+                        let second = QuicUdpSocket::bind_shared(
+                            first.local_addr().unwrap(),
+                            1350,
+                            true,
+                            true,
+                            shards,
+                            UdpSocketBuffers::default(),
+                            Some(mark),
+                        )
+                        .await
+                        .unwrap();
+                        assert_eq!(SockRef::from(&second.socket).mark().unwrap(), mark.get());
+                    }
+                    let target = UdpSocket::bind(bind).await.unwrap();
+                    assert_eq!(SockRef::from(&target).mark().unwrap(), 0);
+                }
+            }
+        }
+    }
+
     #[tokio::test]
     async fn socket_buffers_preserve_defaults_and_report_kernel_values() {
         let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
@@ -1042,6 +1093,7 @@ mod tests {
                 recv: 65536,
                 send: 65536,
             },
+            None,
         )
         .await
         .unwrap();
@@ -1200,6 +1252,7 @@ mod tests {
             true,
             1,
             UdpSocketBuffers::default(),
+            None,
         )
         .await
         .unwrap();
@@ -1231,6 +1284,7 @@ mod tests {
             false,
             1,
             UdpSocketBuffers::default(),
+            None,
         )
         .await
         .unwrap();
@@ -1276,6 +1330,7 @@ mod tests {
             false,
             1,
             UdpSocketBuffers::default(),
+            None,
         )
         .await
         .unwrap();
@@ -1325,6 +1380,7 @@ mod tests {
             false,
             SHARDS,
             UdpSocketBuffers::default(),
+            None,
         )
         .await
         .unwrap();
@@ -1340,6 +1396,7 @@ mod tests {
                     false,
                     SHARDS,
                     UdpSocketBuffers::default(),
+                    None,
                 )
                 .await
                 .unwrap(),
@@ -1406,6 +1463,7 @@ mod tests {
             true,
             1,
             UdpSocketBuffers::default(),
+            None,
         )
         .await
         .unwrap();
@@ -1417,6 +1475,7 @@ mod tests {
             true,
             1,
             UdpSocketBuffers::default(),
+            None,
         )
         .await
         .unwrap();

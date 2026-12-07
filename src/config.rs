@@ -10,6 +10,9 @@ use std::path::PathBuf;
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ServerConfig {
+    /// Runtime listener option supplied by the service manager.
+    #[serde(skip)]
+    pub transport_socket_mark: Option<std::num::NonZeroU32>,
     #[serde(default)]
     pub accounting: AccountingSection,
     #[serde(default)]
@@ -533,6 +536,7 @@ pub struct ObservabilitySection {
 impl Default for ServerConfig {
     fn default() -> Self {
         Self {
+            transport_socket_mark: None,
             accounting: AccountingSection::default(),
             authorization: AuthorizationSection::default(),
             server: ServerSection::default(),

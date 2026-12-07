@@ -56,6 +56,7 @@ use crate::metrics::{Metrics, ShardMetrics};
 use crate::net::quic::{
     MAX_BATCH_PACKETS, MAX_DATAGRAM_SIZE, QuicUdpSocket, RecvPacketBatch, SendPacketBatch,
 };
+pub use crate::net::socket_mark::check_transport_socket_mark;
 #[cfg(target_os = "linux")]
 use crate::net::target_udp;
 use crate::net::target_udp::TargetRecvBatch;
@@ -296,6 +297,7 @@ async fn open_quic_socket(
             recv: config.quic.udp_recv_buffer_size,
             send: config.quic.udp_send_buffer_size,
         },
+        config.transport_socket_mark,
     )
     .await
     .with_context(|| format!("failed to bind listener {listen_addr}"))
