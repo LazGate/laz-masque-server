@@ -14,6 +14,10 @@ pre-1.0.
 - Add optional Linux socket marking for client-facing HTTP/3 and HTTP/2
   transport. Connections to proxy targets keep their existing routing.
 
+### Security
+
+- Update serde_json to 1.0.157 to address RustSec advisories.
+
 ## 0.1.0+masque.0.15.0 - 2026-11-25
 
 First Laz MASQUE Server release, based on upstream 0.15.0 at `3295c86`.
