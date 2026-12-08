@@ -7,6 +7,13 @@ pre-1.0.
 
 ## Unreleased
 
+## 0.1.1+masque.0.15.0 - 2026-12-08
+
+### Added
+
+- Add optional Linux socket marking for client-facing HTTP/3 and HTTP/2
+  transport. Connections to proxy targets keep their existing routing.
+
 ## 0.1.0+masque.0.15.0 - 2026-11-25
 
 First Laz MASQUE Server release, based on upstream 0.15.0 at `3295c86`.

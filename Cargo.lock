@@ -814,7 +814,7 @@ dependencies = [
 
 [[package]]
 name = "laz-masque-e2e"
-version = "0.2.0+masque.0.15.0"
+version = "0.1.1+masque.0.15.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -834,7 +834,7 @@ dependencies = [
 
 [[package]]
 name = "laz-masque-probe"
-version = "0.2.0+masque.0.15.0"
+version = "0.1.1+masque.0.15.0"
 dependencies = [
  "anyhow",
  "base64",
@@ -856,7 +856,7 @@ dependencies = [
 
 [[package]]
 name = "laz-masque-server"
-version = "0.2.0+masque.0.15.0"
+version = "0.1.1+masque.0.15.0"
 dependencies = [
  "anyhow",
  "argon2",
