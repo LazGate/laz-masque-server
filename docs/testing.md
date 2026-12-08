@@ -23,10 +23,9 @@ coverage gap; do not claim equivalent coverage from another platform.
 | Operations CLI or installer | `scripts/laz-masque-ops.py`, `.agents/skills/laz-masque-ops/`, installer scripts; run `python3 -m unittest -v tests/test_masque_ops.py` and relevant installer tests; check packaged Skill copies stay synchronized | Python 3 and shell; no live fleet needed |
 | Protocol framing | `src/capsule/`, `src/datagram.rs`, H2/H3 request paths; run relevant integration tests and bounded parser fuzzing below | Native Rust build; fuzzing needs nightly and `cargo-fuzz` |
 
-CI runs `quality` on Linux, `msrv` separately, and `test` on Linux and macOS.
-Its Linux-only shutdown and installer-upgrade tests, release packaging, and the
-scheduled verification workflow remain separate; see their workflow files for
-the exact environment and commands.
+CI runs `quality`, `msrv`, and `test` on Linux. The test job also checks systemd
+shutdown and installer upgrades. See the workflow files for the exact commands
+used in CI, release packaging, and scheduled verification.
 
 ## Validation matrix
 

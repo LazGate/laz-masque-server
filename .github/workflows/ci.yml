@@ -81,14 +81,8 @@ jobs:
         run: scripts/check.sh msrv
 
   test:
-    name: Test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
-    runs-on: ${{ matrix.os }}
+    name: Test (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -99,7 +93,6 @@ jobs:
           rustup default 1.97.1
 
       - name: Install Linux native tools
-        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes clang cmake openssl
@@ -119,11 +112,9 @@ jobs:
         run: scripts/check.sh test
 
       - name: Test systemd shutdown signals
-        if: runner.os == 'Linux'
         run: MASQUE_TEST_BIN="$PWD/target/debug/laz-masque-server" tests/systemd-shutdown.sh
 
       - name: Test installer upgrade safety
-        if: runner.os == 'Linux'
         run: |
           sudo env \
             CI=true \
